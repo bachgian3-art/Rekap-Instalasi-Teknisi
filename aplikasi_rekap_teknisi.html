@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rekap Teknisi | Installation Management</title>
+<style>
+:root{--bg:#f3f6f8;--panel:#fff;--ink:#172b3a;--muted:#6b7c89;--line:#e3e9ee;--green:#126b52;--green2:#e8f4ef;--orange:#a65b12;--red:#a83232;--nav:#102d29}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,Segoe UI,Arial,sans-serif}
+header{background:var(--nav);color:#fff;padding:20px max(18px,calc((100% - 1200px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:20px;margin:0}header p{margin:4px 0 0;color:#c5d8d2;font-size:12px}
+.wrap{max-width:1200px;margin:22px auto;padding:0 16px}.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:16px}
+.tabs button,.btn{border:0;border-radius:9px;padding:10px 14px;font-weight:650;cursor:pointer}
+.tabs button{background:#e5ece9;color:#315349;white-space:nowrap}.tabs button.active,.btn.primary{background:var(--green);color:white}
+.btn{background:#e9eef1;color:var(--ink)}.btn.danger{background:#faeaea;color:var(--red)}.btn.small{padding:7px 10px;font-size:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 3px 12px #173b2e08}
+h2{font-size:17px;margin:0 0 14px}h3{font-size:14px;margin:0 0 10px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.stat{background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:26px;margin-top:5px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:12px;font-weight:650;color:#526572}.field input,.field select,.field textarea{width:100%;border:1px solid #d6e0e5;border-radius:8px;padding:10px;background:#fff;color:var(--ink);font:inherit}.field textarea{min-height:68px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:760px}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);white-space:nowrap}th{font-size:11px;color:#627480;text-transform:uppercase;letter-spacing:.04em;background:#f8fafb}td{font-size:13px}
+.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:var(--green2);color:var(--green);font-size:11px;font-weight:700}.pill.wait{background:#fff1df;color:var(--orange)}.pill.late{background:#faeaea;color:var(--red)}
+.hidden{display:none!important}.muted{color:var(--muted)}.notice{padding:11px 13px;border-radius:9px;background:#edf5f2;color:#285c4d;margin-bottom:12px}.empty{text-align:center;padding:28px;color:var(--muted)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.filters select,.filters input{border:1px solid #d6e0e5;border-radius:8px;padding:9px;background:#fff}
+.progress{height:8px;background:#e7ecef;border-radius:9px;overflow:hidden;min-width:90px}.progress span{display:block;height:100%;background:#27936e}
+footer{text-align:center;color:#80909a;font-size:11px;padding:12px}
+@media(max-width:760px){.cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr 1fr}.wrap{margin:14px auto}.panel{padding:14px}header{padding:16px}.stat strong{font-size:22px}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.tabs button{padding:9px 11px}}
+</style></head>
+<body>
+<header><div><h1>TECHNICIAN INSTALLATION MANAGEMENT</h1><p>Rekap pemasangan · Produktivitas teknisi · Rekomendasi jadwal</p></div><span class="pill" style="background:#d9eee5;color:#145a45">Supervisor Dashboard</span></header>
+<main class="wrap">
+<nav class="tabs" id="tabs">
+<button class="active" data-tab="dashboard">Dashboard</button><button data-tab="rekap">Rekap Pemasangan</button><button data-tab="jadwal">Jadwal Pemasangan</button><button data-tab="master">Data Teknisi & Target</button><button data-tab="backup">Cadangan Data</button>
+</nav>
+<section id="dashboard" class="view">
+<div class="cards">
+<div class="stat"><small>Total Teknisi</small><strong id="sTech">0</strong></div>
+<div class="stat"><small>Total Pemasangan</small><strong id="sInstall">0</strong></div>
+<div class="stat"><small>Total Target</small><strong id="sTarget">0</strong></div>
+<div class="stat"><small>Kekurangan Target</small><strong id="sGap">0</strong></div>
+</div>
+<div class="panel"><h2>Ringkasan Pencapaian</h2><div style="display:flex;justify-content:space-between;margin-bottom:7px"><span class="muted">Realisasi terhadap target</span><b id="percent">0%</b></div><div class="progress" style="height:12px"><span id="progress" style="width:0%"></span></div><p class="muted" id="dashNote" style="margin-bottom:0">Tambahkan target cabang dan data pemasangan untuk memulai.</p></div>
+<div class="panel"><h2>Rekap per Teknisi — Akumulasi</h2><div class="table-wrap"><table><thead><tr><th>No.</th><th>Nama Teknisi</th><th>Total Pemasangan</th></tr></thead><tbody id="topTech"></tbody></table></div></div>
+<div class="panel"><h2>Cabang dengan Kekurangan Target</h2><div class="table-wrap"><table><thead><tr><th>Cabang</th><th>Target</th><th>Aktual</th><th>Kekurangan</th></tr></thead><tbody id="branchSummary"></tbody></table></div></div>
+</section>
+<section id="rekap" class="view hidden">
+<div class="panel"><h2>Input Data Pemasangan</h2><div class="grid">
+<div class="field"><label>Tanggal pemasangan</label><input type="date" id="installDate"></div>
+<div class="field"><label>Nama teknisi</label><select id="installTech"></select></div>
+<div class="field"><label>Jenis product</label><input id="product" placeholder="Contoh: CCTV, ATM"></div>
+<div class="field"><label>Unit</label><input id="unit" placeholder="Nama/kode unit"></div>
+<div class="field"><label>Cabang</label><input id="branch" placeholder="Nama cabang"></div>
+<div class="field"><label>Jumlah pemasangan</label><input type="number" id="qty" min="1" value="1"></div>
+</div><div class="actions"><button class="btn primary" id="addInstall">Simpan Pemasangan</button></div></div>
+<div class="panel"><h2>Data Rekap Pemasangan</h2><div class="filters"><select id="period"><option value="all">Semua periode</option><option value="day">Harian</option><option value="week">Mingguan</option><option value="month">Bulanan</option></select><input type="date" id="filterDate"><input id="searchInstall" placeholder="Cari teknisi / produk / cabang"></div>
+<div class="table-wrap"><table><thead><tr><th>No.</th><th>Nama Teknisi</th><th>Jenis Product</th><th>Unit</th><th>Cabang</th><th>Jumlah Pemasangan</th><th>Total Pemasangan</th><th>Tanggal</th><th>Aksi</th></tr></thead><tbody id="installRows"></tbody></table></div></div>
+</section>
+<section id="jadwal" class="view hidden">
+<div class="panel"><h2>Rekomendasi Jadwal Pemasangan</h2><div class="notice">Sistem menyusun prioritas dari cabang dengan kekurangan target terbesar. Rekomendasi perlu diperiksa dan disetujui Supervisor sebelum menjadi jadwal.</div>
+<div class="grid"><div class="field"><label>Start Date rekomendasi</label><input type="date" id="startDate"></div><div class="field"><label>Estimasi hari per jadwal</label><input type="number" id="duration" min="1" value="3"></div><div class="field"><label>Teknisi untuk rekomendasi</label><select id="recommendTech"></select></div></div>
+<div class="actions"><button class="btn primary" id="makeRec">Buat Rekomendasi</button></div><div id="recommendations" style="margin-top:14px"></div></div>
+<div class="panel"><h2>Jadwal Pemasangan</h2><div class="table-wrap"><table><thead><tr><th>No.</th><th>Teknisi</th><th>Unit</th><th>Cabang</th><th>Start Date</th><th>Due Date</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="scheduleRows"></tbody></table></div></div>
+</section>
+<section id="master" class="view hidden">
+<div class="panel"><h2>Tambah Data Teknisi</h2><div class="grid"><div class="field"><label>Nama teknisi</label><input id="techName" placeholder="Nama lengkap"></div><div class="field"><label>Unit</label><input id="techUnit" placeholder="Unit"></div><div class="field"><label>Cabang</label><input id="techBranch" placeholder="Cabang"></div></div><div class="actions"><button class="btn primary" id="addTech">Tambah Teknisi</button></div></div>
+<div class="panel"><h2>Data Teknisi</h2><div class="table-wrap"><table><thead><tr><th>No.</th><th>Nama Teknisi</th><th>Unit</th><th>Cabang</th><th>Total Pemasangan</th><th>Aksi</th></tr></thead><tbody id="techRows"></tbody></table></div></div>
+<div class="panel"><h2>Target Pemasangan per Cabang</h2><p class="muted">Masukkan target total untuk periode target yang sedang dipantau. Target ini dipakai untuk menghitung kekurangan dan rekomendasi jadwal.</p><div class="grid"><div class="field"><label>Nama cabang</label><input id="targetBranch" placeholder="Nama cabang"></div><div class="field"><label>Jenis product (opsional)</label><input id="targetProduct" placeholder="Semua produk atau nama produk"></div><div class="field"><label>Target pemasangan</label><input type="number" id="targetQty" min="0" placeholder="Contoh: 50"></div></div><div class="actions"><button class="btn primary" id="addTarget">Simpan Target</button></div><div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>No.</th><th>Cabang</th><th>Produk</th><th>Target</th><th>Aksi</th></tr></thead><tbody id="targetRows"></tbody></table></div></div>
+</section>
+<section id="backup" class="view hidden">
+<div class="panel"><h2>Cadangan dan Pemulihan Data</h2><div class="notice">Versi awal ini menyimpan data di penyimpanan browser pada perangkat yang digunakan. Data tidak otomatis tersinkron ke perangkat lain. Ekspor cadangan secara berkala.</div><div class="actions"><button class="btn primary" id="export">Unduh Cadangan JSON</button><label class="btn" for="importFile">Pulihkan Cadangan JSON</label><input class="hidden" type="file" id="importFile" accept=".json,application/json"><button class="btn" id="csv">Ekspor Rekap CSV</button><button class="btn danger" id="reset">Hapus Semua Data</button></div></div>
+</section>
+<footer>Versi awal · Data tersimpan lokal pada browser perangkat ini</footer>
+</main>
+<script>
+const KEY='technician_installation_v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"techs":[],"installs":[],"targets":[],"schedules":[]}');
+const $=id=>document.getElementById(id), num=n=>Number(n||0), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+$('installDate').value=today();$('startDate').value=today();
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function totalTech(id){return db.installs.filter(x=>x.techId===id).reduce((a,x)=>a+num(x.qty),0)}
+function actualBranch(branch,product){return db.installs.filter(x=>x.branch.toLowerCase()===branch.toLowerCase()&&(!product||!product.trim()||x.product.toLowerCase()===product.toLowerCase())).reduce((a,x)=>a+num(x.qty),0)}
+function targetActual(t){return actualBranch(t.branch,t.product)}
+function fmt(n){return num(n).toLocaleString('id-ID')}
+function empty(cols,msg='Belum ada data'){return `<tr><td colspan="${cols}" class="empty">${msg}</td></tr>`}
+function render(){
+ $('sTech').textContent=db.techs.length;$('sInstall').textContent=fmt(db.installs.reduce((a,x)=>a+num(x.qty),0));$('sTarget').textContent=fmt(db.targets.reduce((a,x)=>a+num(x.qty),0));
+ const gap=db.targets.reduce((a,t)=>a+Math.max(0,num(t.qty)-targetActual(t)),0);$('sGap').textContent=fmt(gap);
+ const target=db.targets.reduce((a,t)=>a+num(t.qty),0),actual=db.installs.reduce((a,x)=>a+num(x.qty),0),pct=target?Math.min(100,Math.round(actual/target*100)):0;
+ $('percent').textContent=pct+'%';$('progress').style.width=pct+'%';$('dashNote').textContent=target?`${fmt(actual)} dari ${fmt(target)} pemasangan tercatat. Kekurangan dihitung per target cabang/produk.`:'Tambahkan target cabang dan data pemasangan untuk memulai.';
+ $('topTech').innerHTML=db.techs.length?db.techs.map((t,i)=>`<tr><td>${i+1}</td><td>${esc(t.name)}</td><td><b>${fmt(totalTech(t.id))}</b></td></tr>`).join(''):empty(3);
+ $('branchSummary').innerHTML=db.targets.length?db.targets.map(t=>{let a=targetActual(t),g=Math.max(0,num(t.qty)-a);return `<tr><td>${esc(t.branch)}${t.product?' · '+esc(t.product):''}</td><td>${fmt(t.qty)}</td><td>${fmt(a)}</td><td><b>${fmt(g)}</b></td></tr>`}).join(''):empty(4);
+ const opts='<option value="">Pilih teknisi</option>'+db.techs.map(t=>`<option value="${t.id}">${esc(t.name)} — ${esc(t.branch)}</option>`).join('');
+ $('installTech').innerHTML=opts;$('recommendTech').innerHTML=opts;
+ $('techRows').innerHTML=db.techs.length?db.techs.map((t,i)=>`<tr><td>${i+1}</td><td>${esc(t.name)}</td><td>${esc(t.unit)}</td><td>${esc(t.branch)}</td><td>${fmt(totalTech(t.id))}</td><td><button class="btn small danger" onclick="delTech('${t.id}')">Hapus</button></td></tr>`).join(''):empty(6);
+ $('targetRows').innerHTML=db.targets.length?db.targets.map((t,i)=>`<tr><td>${i+1}</td><td>${esc(t.branch)}</td><td>${esc(t.product||'Semua produk')}</td><td>${fmt(t.qty)}</td><td><button class="btn small danger" onclick="delTarget('${t.id}')">Hapus</button></td></tr>`).join(''):empty(5);
+ renderInstalls();renderSchedules();
+}
+function renderInstalls(){
+ let list=[...db.installs],p=$('period').value,fd=$('filterDate').value,q=$('searchInstall').value.toLowerCase();
+ if(fd&&p!=='all'){list=list.filter(x=>{let d=new Date(x.date+'T00:00:00'),f=new Date(fd+'T00:00:00');if(p==='day')return x.date===fd;if(p==='month')return x.date.slice(0,7)===fd.slice(0,7);let start=new Date(f);start.setDate(f.getDate()-((f.getDay()+6)%7));let end=new Date(start);end.setDate(start.getDate()+6);return d>=start&&d<=end})}
+ if(q)list=list.filter(x=>[x.techName,x.product,x.unit,x.branch].join(' ').toLowerCase().includes(q));
+ list.sort((a,b)=>b.date.localeCompare(a.date));
+ $('installRows').innerHTML=list.length?list.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.techName)}</td><td>${esc(x.product)}</td><td>${esc(x.unit)}</td><td>${esc(x.branch)}</td><td>${fmt(x.qty)}</td><td><b>${fmt(totalTech(x.techId))}</b></td><td>${x.date}</td><td><button class="btn small danger" onclick="delInstall('${x.id}')">Hapus</button></td></tr>`).join(''):empty(9);
+}
+function renderSchedules(){
+ $('scheduleRows').innerHTML=db.schedules.length?[...db.schedules].sort((a,b)=>a.start.localeCompare(b.start)).map((s,i)=>`<tr><td>${i+1}</td><td>${esc(s.techName)}</td><td>${esc(s.unit)}</td><td>${esc(s.branch)}</td><td>${s.start}</td><td>${s.due}</td><td><span class="pill ${s.status==='Menunggu persetujuan'?'wait':''}">${esc(s.status)}</span></td><td>${s.status==='Menunggu persetujuan'?`<button class="btn small primary" onclick="approve('${s.id}')">Setujui</button> `:''}<button class="btn small danger" onclick="delSchedule('${s.id}')">Hapus</button></td></tr>`).join(''):empty(8)}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab))});
+$('addTech').onclick=()=>{let name=$('techName').value.trim();if(!name)return alert('Isi nama teknisi.');db.techs.push({id:crypto.randomUUID(),name,unit:$('techUnit').value.trim(),branch:$('techBranch').value.trim()});['techName','techUnit','techBranch'].forEach(x=>$(x).value='');save()};
+$('addTarget').onclick=()=>{let branch=$('targetBranch').value.trim(),qty=num($('targetQty').value);if(!branch||qty<=0)return alert('Isi cabang dan target lebih dari 0.');db.targets.push({id:crypto.randomUUID(),branch,product:$('targetProduct').value.trim(),qty});['targetBranch','targetProduct','targetQty'].forEach(x=>$(x).value='');save()};
+$('addInstall').onclick=()=>{let id=$('installTech').value,t=db.techs.find(x=>x.id===id),qty=num($('qty').value);if(!t)return alert('Pilih teknisi.');if(!$('product').value.trim()||!$('branch').value.trim()||qty<=0)return alert('Lengkapi produk, cabang, dan jumlah pemasangan.');db.installs.push({id:crypto.randomUUID(),date:$('installDate').value||today(),techId:id,techName:t.name,product:$('product').value.trim(),unit:$('unit').value.trim()||t.unit,branch:$('branch').value.trim(),qty});['product','unit','branch'].forEach(x=>$(x).value='');$('qty').value=1;save()};
+$('period').onchange=renderInstalls;$('filterDate').onchange=renderInstalls;$('searchInstall').oninput=renderInstalls;
+window.delTech=id=>{if(confirm('Hapus teknisi? Data pemasangan lama tetap tersimpan.')){db.techs=db.techs.filter(x=>x.id!==id);save()}};
+window.delTarget=id=>{if(confirm('Hapus target ini?')){db.targets=db.targets.filter(x=>x.id!==id);save()}};
+window.delInstall=id=>{if(confirm('Hapus catatan pemasangan ini?')){db.installs=db.installs.filter(x=>x.id!==id);save()}};
+window.delSchedule=id=>{if(confirm('Hapus jadwal ini?')){db.schedules=db.schedules.filter(x=>x.id!==id);save()}};
+window.approve=id=>{let s=db.schedules.find(x=>x.id===id);if(s){s.status='Disetujui Supervisor';save()}};
+$('makeRec').onclick=()=>{
+ let tech=db.techs.find(t=>t.id===$('recommendTech').value),start=$('startDate').value,dur=Math.max(1,num($('duration').value));
+ if(!tech)return alert('Pilih teknisi yang akan direkomendasikan.');if(!start)return alert('Isi Start Date.');
+ let deficits=db.targets.map(t=>({t,gap:Math.max(0,num(t.qty)-targetActual(t))})).filter(x=>x.gap>0).sort((a,b)=>b.gap-a.gap);
+ if(!deficits.length){$('recommendations').innerHTML='<p class="muted">Tidak ada kekurangan target pada target yang sudah dimasukkan.</p>';return}
+ $('recommendations').innerHTML=deficits.map((x,i)=>`<div class="panel" style="margin:10px 0;padding:13px"><b>Prioritas ${i+1}: ${esc(x.t.branch)}</b> · Kekurangan ${fmt(x.gap)} pemasangan <div class="actions"><button class="btn small primary" onclick="createSchedule('${tech.id}','${x.t.id}',${i},'${start}',${dur})">Ajukan jadwal untuk cabang ini</button></div></div>`).join('');
+};
+window.createSchedule=(techId,targetId,index,start,dur)=>{let t=db.techs.find(x=>x.id===techId),tg=db.targets.find(x=>x.id===targetId),d=new Date(start+'T00:00:00');d.setDate(d.getDate()+index*dur);let due=new Date(d);due.setDate(due.getDate()+dur-1);const iso=x=>x.toISOString().slice(0,10);db.schedules.push({id:crypto.randomUUID(),techId,techName:t.name,unit:t.unit,branch:tg.branch,start:iso(d),due:iso(due),status:'Menunggu persetujuan'});save();alert('Rekomendasi masuk ke jadwal dengan status Menunggu persetujuan.')};
+$('export').onclick=()=>download('cadangan-rekap-teknisi.json',JSON.stringify(db,null,2),'application/json');
+$('importFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.techs||!x.installs||!x.targets||!x.schedules)throw 0;if(confirm('Pulihkan data dari file ini? Data saat ini akan diganti.')){db=x;save();alert('Data berhasil dipulihkan.')}}catch{alert('File cadangan tidak valid.')}};r.readAsText(f);e.target.value=''};
+$('csv').onclick=()=>{let rows=[['Nomor','Nama Teknisi','Jenis Product','Unit','Cabang','Jumlah Pemasangan','Total Pemasangan Teknisi','Tanggal'],...db.installs.map((x,i)=>[i+1,x.techName,x.product,x.unit,x.branch,x.qty,totalTech(x.techId),x.date])];download('rekap-pemasangan-teknisi.csv','\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv;charset=utf-8')};
+$('reset').onclick=()=>{if(confirm('Yakin hapus SEMUA data dari browser ini? Unduh cadangan terlebih dahulu.')){db={techs:[],installs:[],targets:[],schedules:[]};save()}};
+function download(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+render();
+</script></body></html>
